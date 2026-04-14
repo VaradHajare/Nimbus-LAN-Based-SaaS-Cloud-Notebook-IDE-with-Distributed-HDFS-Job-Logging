@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nimbus — Cloud Notebook IDE</title>
+    <link rel="icon" type="image/png" href="/static/img/nimbus-logo.png">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+</head>
+<body>
+
+    <!-- ── Navbar ── -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo-lockup">
+                <img src="/static/img/nimbus-logo.png" alt="Nimbus logo" class="logo-mark">
+                <span class="logo">Nimbus</span>
+            </div>
+            <span class="nav-sep"></span>
+            <span class="notebook-name">Untitled Notebook</span>
+        </div>
+        <div class="nav-right">
+            <div class="runtime-status">
+                <span class="runtime-dot"></span>
+                <span class="runtime-label">Connected</span>
+            </div>
+            <span class="lan-badge">LAN</span>
+            <div class="username-wrapper">
+                <span class="username-icon">&#128100;</span>
+                <input type="text" id="username" placeholder="Your name"
+                       class="username-input" maxlength="32" autocomplete="off">
+                <span id="username-saved" class="username-saved hidden">&#10003;</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+
+        <!-- ── Editor panel ── -->
+        <div class="editor-panel">
+
+            <!-- Slim global status bar -->
+            <div class="nb-statusbar">
+                <span id="job-status" class="job-status"></span>
+            </div>
+
+            <!-- Scrollable notebook body -->
+            <div class="notebook-body">
+                <div id="notebook-cells"></div>
+
+                <!-- Add cell buttons -->
+                <div class="add-cell-bar">
+                    <button id="add-code-btn" class="add-cell-btn">&#43; Code</button>
+                    <button id="add-text-btn" class="add-cell-btn text-variant">&#43; Text</button>
+                </div>
+            </div>
+
+        </div><!-- /editor-panel -->
+
+        <!-- ── Side panel ── -->
+        <div class="side-panel">
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="history">Job History</button>
+                <button class="tab-btn" data-tab="hdfs">HDFS Blocks</button>
+            </div>
+
+            <div id="tab-history" class="tab-content">
+                <div class="history-toolbar">
+                    <div class="filter-toggle">
+                        <button id="filter-all"  class="filter-btn active">All</button>
+                        <button id="filter-mine" class="filter-btn">Mine</button>
+                    </div>
+                    <div class="history-toolbar-right">
+                        <button id="refresh-history"  class="side-icon-btn" title="Refresh">&#8635;</button>
+                        <button id="clear-history-btn" class="side-icon-btn danger" title="Clear all history">&#128465;</button>
+                    </div>
+                </div>
+                <div id="history-count" class="history-count"></div>
+                <div id="history-list"></div>
+            </div>
+
+            <div id="tab-hdfs" class="tab-content hidden">
+                <div class="history-toolbar">
+                    <button id="refresh-hdfs" class="side-icon-btn">&#8635; Refresh</button>
+                </div>
+                <div id="hdfs-map"></div>
+            </div>
+        </div>
+
+    </div><!-- /main-layout -->
+
+    <!-- ── Job detail modal ── -->
+    <div id="job-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span id="modal-lang-badge" class="job-lang-badge"></span>
+                    <span id="modal-user-line" class="modal-user-line"></span>
+                </div>
+                <button class="modal-close-btn" onclick="closeJobModal()">&#10005;</button>
+            </div>
+            <div class="modal-meta-row">
+                <span id="modal-job-id"    class="modal-job-id"></span>
+                <span id="modal-timestamp" class="modal-timestamp"></span>
+            </div>
+            <div class="modal-scroll">
+                <div class="modal-section-label">Code</div>
+                <pre id="modal-code" class="modal-code"></pre>
+                <div id="modal-input-section" class="hidden">
+                    <div class="modal-section-label">Program Input</div>
+                    <pre id="modal-input" class="modal-input"></pre>
+                </div>
+                <div id="modal-output-section">
+                    <div class="modal-section-label">Output</div>
+                    <pre id="modal-output" class="modal-output"></pre>
+                </div>
+                <pre id="modal-error" class="modal-error hidden"></pre>
+            </div>
+            <div class="modal-footer">
+                <button id="modal-load-btn" class="run-btn" onclick="loadCurrentModalJob()">
+                    &#8593; Load into New Cell
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
