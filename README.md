@@ -4,6 +4,7 @@
 ---
 
 ## What This Is
+<img width="1897" height="972" alt="image" src="https://github.com/user-attachments/assets/1c91f9e5-e9ad-4d0e-902f-ecd977af8b2f" />
 
 Nimbus is a self-hosted, browser-based notebook IDE that runs entirely over your local LAN.
 Users open the web interface from any machine on the network, write code in Python, C++, Java,
