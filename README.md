@@ -98,7 +98,7 @@ Other students on the same LAN can open this URL in their browser -- no installa
 
 ---
 
-## Limitations (acceptable for a lab project)
+## Limitations 
 
 - C++ and Java code runs directly on the server without sandboxing. For a real
   deployment, Docker containers would be used to isolate execution.
