@@ -338,19 +338,6 @@ body {
 }
 .cell-del-btn:hover { background: var(--red-dim); color: var(--red); border-color: #5a2a2a; }
 
-.stdin-toggle-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    border-radius: 5px;
-    padding: 3px 9px;
-    cursor: pointer;
-    font-size: 0.74rem;
-    transition: all 0.15s;
-}
-.stdin-toggle-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-light); }
-.stdin-toggle-btn.active { background: var(--accent-dim); color: var(--accent); border-color: #2a4a8e; }
-
 /* CodeMirror */
 .CodeMirror {
     height: 200px;

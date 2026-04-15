@@ -119,7 +119,6 @@ function addCell(lang = 'python', code = '', inputText = '', outputText = '', er
                         <option value="sql">SQL</option>
                     </select>
                     <div class="cell-actions">
-                        <button class="stdin-toggle-btn hidden" id="stb-${id}" data-cell="${id}" title="Toggle stdin input">&#9166; stdin</button>
                         <button class="run-btn cell-run-btn" data-cell="${id}">&#9654; Run</button>
                         <button class="cell-del-btn" data-cell="${id}" title="Delete cell">&#128465;</button>
                     </div>
@@ -187,17 +186,7 @@ function addCell(lang = 'python', code = '', inputText = '', outputText = '', er
     if (inputText && (lang === 'cpp' || lang === 'java')) {
         document.getElementById(`stdin-${id}`).value = inputText;
         document.getElementById(`sip-${id}`).classList.remove('hidden');
-        document.getElementById(`stb-${id}`).classList.add('active');
     }
-
-    // Stdin toggle button (C++ / Java only)
-    wrapper.querySelector('.stdin-toggle-btn').addEventListener('click', () => {
-        const panel = document.getElementById(`sip-${id}`);
-        const btn   = document.getElementById(`stb-${id}`);
-        const open  = panel.classList.toggle('hidden');
-        btn.classList.toggle('active', !open);
-        if (!open) document.getElementById(`stdin-${id}`).focus();
-    });
 
     // Interactive input submit (Python interactive mode)
     wrapper.querySelector('.interactive-submit-btn').addEventListener('click', () => {
@@ -478,19 +467,16 @@ function submitCellInput(id) {
 }
 
 /**
- * Show/hide the static stdin panel and toggle button depending on
+ * Show/hide the static stdin panel depending on
  * whether the language uses interactive mode (Python/SQL) or
  * pre-filled stdin (C++/Java).
  */
 function updateCellInputMode(id, lang) {
-    const stdinBtn = document.getElementById(`stb-${id}`);
     const sipEl    = document.getElementById(`sip-${id}`);
     const needsStatic = (lang === 'cpp' || lang === 'java');
 
-    stdinBtn.classList.toggle('hidden', !needsStatic);
     if (!needsStatic && sipEl && !sipEl.classList.contains('hidden')) {
         sipEl.classList.add('hidden');
-        stdinBtn.classList.remove('active');
     }
 }
 
