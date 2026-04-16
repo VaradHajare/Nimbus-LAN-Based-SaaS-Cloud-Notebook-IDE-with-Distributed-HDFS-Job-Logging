@@ -1,4 +1,4 @@
-# Nimbus -- Cloud Notebook IDE
+# Nimbus (A Cloud Notebook IDE)
 ### LAN-Based SaaS Cloud Notebook IDE with Distributed HDFS Job Logging
 
 ---
