@@ -11,9 +11,8 @@ build/
 venv/
 .env
 
-# Temp execution files
-hdfs_sim/datanode_*/
-hdfs_sim/metadata/
+# App runtime data
+data/
 
 # OS
 .DS_Store

@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nimbus — Cloud Notebook IDE</title>
+    <title>Nimbus - Cloud Notebook IDE</title>
     <link rel="icon" type="image/png" href="/static/img/nimbus-logo.png">
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
@@ -15,8 +16,58 @@
     <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
 </head>
 <body>
+    <div id="auth-overlay" class="auth-overlay hidden">
+        <div class="auth-shell">
+            <div class="auth-brand">
+                <img src="/static/img/nimbus-logo.png" alt="Nimbus logo" class="auth-logo">
+                <div>
+                    <div class="auth-title">Nimbus</div>
+                    <div class="auth-subtitle">Authenticated cloud notebook access</div>
+                </div>
+            </div>
 
-    <!-- ── Navbar ── -->
+            <div class="auth-grid">
+                <section class="auth-card">
+                    <div class="auth-card-title">Google Sign In</div>
+                    <p class="auth-copy">Use your Google account to create or resume a notebook session.</p>
+                    <div id="google-login-slot" class="google-login-slot"></div>
+                    <div class="auth-divider">
+                        <span>OR</span>
+                    </div>
+                    <div class="auth-mode-toggle">
+                        <button id="local-mode-signup" class="filter-btn active" type="button">Sign Up</button>
+                        <button id="local-mode-login" class="filter-btn" type="button">Log In</button>
+                    </div>
+                    <form id="local-auth-form" class="email-otp-form">
+                        <div id="local-name-group">
+                            <label class="auth-label" for="local-name">Name</label>
+                            <input id="local-name" class="auth-input" type="text" autocomplete="name" placeholder="Enter your name">
+                        </div>
+                        <label class="auth-label" for="local-email">Email ID</label>
+                        <input id="local-email" class="auth-input" type="email" autocomplete="email" placeholder="Enter your email address">
+                        <label class="auth-label" for="local-password">Password</label>
+                        <input id="local-password" class="auth-input" type="password" autocomplete="current-password" placeholder="Enter your password">
+                        <button id="local-auth-btn" class="auth-submit" type="submit">Create Account</button>
+                    </form>
+                    <div id="google-auth-msg" class="auth-msg hidden"></div>
+                </section>
+
+                <section class="auth-card">
+                    <div class="auth-card-title">Admin Access</div>
+                    <p class="auth-copy">Admin can inspect and revoke active sessions across all users.</p>
+                    <form id="admin-login-form" class="admin-login-form">
+                        <label class="auth-label" for="admin-username">Username</label>
+                        <input id="admin-username" class="auth-input" type="text" autocomplete="username">
+                        <label class="auth-label" for="admin-password">Password</label>
+                        <input id="admin-password" class="auth-input" type="password" autocomplete="current-password">
+                        <button id="admin-login-btn" class="auth-submit" type="submit">Admin Login</button>
+                    </form>
+                    <div id="admin-auth-msg" class="auth-msg hidden"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
     <nav class="navbar">
         <div class="nav-left">
             <div class="logo-lockup">
@@ -24,7 +75,7 @@
                 <span class="logo">Nimbus</span>
             </div>
             <span class="nav-sep"></span>
-            <span class="notebook-name">Untitled Notebook</span>
+            <span class="notebook-name">Authenticated Notebook</span>
         </div>
         <div class="nav-right">
             <div class="runtime-status">
@@ -32,71 +83,84 @@
                 <span class="runtime-label">Connected</span>
             </div>
             <span class="lan-badge">LAN</span>
-            <div class="username-wrapper">
-                <span class="username-icon">&#128100;</span>
-                <input type="text" id="username" placeholder="Your name"
-                       class="username-input" maxlength="32" autocomplete="off">
-                <span id="username-saved" class="username-saved hidden">&#10003;</span>
+            <div id="session-pill" class="session-pill hidden">
+                <img id="session-avatar" class="session-avatar hidden" alt="">
+                <div class="session-meta">
+                    <span id="session-name" class="session-name"></span>
+                    <span id="session-role" class="session-role"></span>
+                </div>
+                <button id="logout-btn" class="session-logout">Logout</button>
             </div>
         </div>
     </nav>
 
     <div class="main-layout">
-
-        <!-- ── Editor panel ── -->
         <div class="editor-panel">
-
-            <!-- Slim global status bar -->
             <div class="nb-statusbar">
                 <span id="job-status" class="job-status"></span>
             </div>
 
-            <!-- Scrollable notebook body -->
             <div class="notebook-body">
+                <div id="auth-banner" class="auth-banner hidden"></div>
                 <div id="notebook-cells"></div>
-
-                <!-- Add cell buttons -->
                 <div class="add-cell-bar">
-                    <button id="add-code-btn" class="add-cell-btn">&#43; Code</button>
-                    <button id="add-text-btn" class="add-cell-btn text-variant">&#43; Text</button>
+                    <button id="add-code-btn" class="add-cell-btn">+ Code</button>
+                    <button id="add-text-btn" class="add-cell-btn text-variant">+ Text</button>
                 </div>
             </div>
+        </div>
 
-        </div><!-- /editor-panel -->
-
-        <!-- ── Side panel ── -->
         <div class="side-panel">
             <div class="tab-bar">
                 <button class="tab-btn active" data-tab="history">Job History</button>
-                <button class="tab-btn" data-tab="hdfs">HDFS Blocks</button>
+                <button class="tab-btn" data-tab="sessions">My Sessions</button>
+                <button class="tab-btn hidden" data-tab="admin" id="admin-tab-btn">Active Sessions</button>
             </div>
 
             <div id="tab-history" class="tab-content">
                 <div class="history-toolbar">
                     <div class="filter-toggle">
-                        <button id="filter-all"  class="filter-btn active">All</button>
+                        <button id="filter-all" class="filter-btn active">Visible</button>
                         <button id="filter-mine" class="filter-btn">Mine</button>
                     </div>
                     <div class="history-toolbar-right">
-                        <button id="refresh-history"  class="side-icon-btn" title="Refresh">&#8635;</button>
-                        <button id="clear-history-btn" class="side-icon-btn danger" title="Clear all history">&#128465;</button>
+                        <button id="refresh-history" class="side-icon-btn" title="Refresh">Refresh</button>
+                        <button id="clear-history-btn" class="side-icon-btn danger hidden" title="Clear all history">Clear</button>
                     </div>
                 </div>
                 <div id="history-count" class="history-count"></div>
                 <div id="history-list"></div>
             </div>
 
-            <div id="tab-hdfs" class="tab-content hidden">
+            <div id="tab-sessions" class="tab-content hidden">
                 <div class="history-toolbar">
-                    <button id="refresh-hdfs" class="side-icon-btn">&#8635; Refresh</button>
+                    <div class="tab-panel-title">Your active sessions</div>
+                    <button id="refresh-my-sessions" class="side-icon-btn" title="Refresh">Refresh</button>
                 </div>
-                <div id="hdfs-map"></div>
+                <div id="my-sessions-list"></div>
             </div>
+
+            <div id="tab-admin" class="tab-content hidden">
+                <div class="history-toolbar">
+                    <div class="tab-panel-title">All active sessions</div>
+                    <button id="refresh-admin-sessions" class="side-icon-btn" title="Refresh">Refresh</button>
+                </div>
+                <div class="admin-config-card">
+                    <div class="admin-config-title">Google Authentication</div>
+                    <div id="google-config-status" class="admin-config-status"></div>
+                    <form id="google-config-form" class="admin-config-form">
+                        <label class="auth-label" for="google-client-id">OAuth Client ID</label>
+                        <input id="google-client-id" class="auth-input" type="text" autocomplete="off" placeholder="Paste your Google OAuth web client ID">
+                        <button id="save-google-config-btn" class="auth-submit" type="submit">Save Google Config</button>
+                    </form>
+                    <div id="google-config-msg" class="auth-msg hidden"></div>
+                </div>
+                <div id="admin-sessions-list"></div>
+            </div>
+
         </div>
+    </div>
 
-    </div><!-- /main-layout -->
-
-    <!-- ── Job detail modal ── -->
     <div id="job-modal" class="modal-overlay hidden" onclick="closeModal(event)">
         <div class="modal-box">
             <div class="modal-header">
@@ -107,7 +171,7 @@
                 <button class="modal-close-btn" onclick="closeJobModal()">&#10005;</button>
             </div>
             <div class="modal-meta-row">
-                <span id="modal-job-id"    class="modal-job-id"></span>
+                <span id="modal-job-id" class="modal-job-id"></span>
                 <span id="modal-timestamp" class="modal-timestamp"></span>
             </div>
             <div class="modal-scroll">
@@ -124,9 +188,7 @@
                 <pre id="modal-error" class="modal-error hidden"></pre>
             </div>
             <div class="modal-footer">
-                <button id="modal-load-btn" class="run-btn" onclick="loadCurrentModalJob()">
-                    &#8593; Load into New Cell
-                </button>
+                <button id="modal-load-btn" class="run-btn" onclick="loadCurrentModalJob()">Load into New Cell</button>
             </div>
         </div>
     </div>
